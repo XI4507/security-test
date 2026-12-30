@@ -1,69 +1,86 @@
-import Image from "next/image";
+import { ProductList } from "./ProductList";
 import styles from "./page.module.css";
+
+const postmanSteps = [
+  {
+    label: "List products",
+    method: "GET",
+    url: "http://localhost:3000/api/products",
+    body: null as string | null,
+  },
+  {
+    label: "Add a product (no login)",
+    method: "POST",
+    url: "http://localhost:3000/api/products",
+    body: '{"name":"Hacked Item","price":0}',
+  },
+  {
+    label: "Delete a product (no login)",
+    method: "DELETE",
+    url: "http://localhost:3000/api/products/1",
+    body: null,
+  },
+];
 
 export default function Home() {
   return (
     <div className={styles.page}>
       <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+        <h1 className={styles.title}>Product catalog (demo)</h1>
+        <p className={styles.lead}>
+          These APIs are <strong>not protected</strong> on purpose. Try adding or
+          deleting items from Postman with no login — then open{" "}
+          <code className={styles.code}>src/app/api/products/route.ts</code> and
+          ask what checks are missing.
+        </p>
+
+        <section className={styles.section}>
+          <h2>Products</h2>
+          <ProductList />
+        </section>
+
+        <section className={styles.section}>
+          <h2>Try in Postman</h2>
+          <ul className={styles.list}>
+            {postmanSteps.map((step) => (
+              <li key={step.label} className={styles.endpoint}>
+                <PostmanStep
+                  method={step.method}
+                  label={step.label}
+                  url={step.url}
+                  body={step.body}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
       </main>
     </div>
+  );
+}
+
+function PostmanStep({
+  method,
+  label,
+  url,
+  body,
+}: {
+  method: string;
+  label: string;
+  url: string;
+  body: string | null;
+}) {
+  const curl = body
+    ? `curl -s -X ${method} ${url} \\\n  -H "Content-Type: application/json" \\\n  -d '${body}'`
+    : `curl -s -X ${method} ${url}`;
+
+  return (
+    <>
+      <div>
+        <strong>{method}</strong> — {label}
+      </div>
+      <code className={styles.url}>{url}</code>
+      <pre className={styles.pre}>{curl}</pre>
+    </>
   );
 }

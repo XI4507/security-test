@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Security interview — simple products API
 
-## Getting Started
+Small product catalog used to show **missing authentication/authorization**. APIs are intentionally open: anyone can change data from Postman with no login.
 
-First, run the development server:
+## Run
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to see products. Use Postman (or curl) against the APIs below.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Try in Postman (no auth)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Method | URL | Body |
+|--------|-----|------|
+| GET | `http://localhost:3000/api/products` | — |
+| POST | `http://localhost:3000/api/products` | `{"name":"Hacked Item","price":0}` |
+| DELETE | `http://localhost:3000/api/products/1` | — |
 
-## Learn More
+Refresh the home page after POST or DELETE.
 
-To learn more about Next.js, take a look at the following resources:
+## Interview prompts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Should `POST` and `DELETE` work without logging in?
+2. What HTTP status would you return if the user is not logged in? Not allowed?
+3. Look at `src/app/api/products/route.ts` — what would you add before changing data?
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+See also `snippets/unprotected-route.example.ts` for a short before/after sketch.
 
-## Deploy on Vercel
+## Fix (discussion only)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Check the user is logged in (`401`) before `POST` / `DELETE`.
+- Check the user is an admin (`403`) if only staff may edit the catalog.
